@@ -1,0 +1,5 @@
+rockblock9704>=0.1.0
+pyserial>=3.5
+paho-mqtt>=2.0.0
+structlog>=24.0.0
+pynmea2>=1.19.0

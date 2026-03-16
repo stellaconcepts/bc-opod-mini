@@ -1,0 +1,48 @@
+services:
+  nodered:
+    image: nodered/node-red:${NODE_RED_TAG:-latest-debian}
+    container_name: ${NODE_RED_CONTAINER_NAME:-nodered}
+    hostname: ${NODE_RED_HOSTNAME:-nodered}
+    ports:
+      - "${NODE_RED_PORT:-1880}:1880"
+    restart: unless-stopped
+    environment: 
+      TZ: ${TZ:-UTC}
+    volumes:
+      - nodered-data:/data
+      - /home/mitchadmin/mqtt-certs:/certs:ro
+    devices:
+      - /dev/ttyACM0:/dev/ttyACM0:rw
+      - /dev/ttyACM1:/dev/ttyACM1:rw
+    group_add:
+      - dialout
+    networks:
+      - opod-mini-network
+
+
+  fail2ban:
+    image: crazymax/fail2ban:latest
+    container_name: fail2ban
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    network_mode: host
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: ${TZ:-UTC}
+      VERBOSITY: -vv
+    volumes:
+      - fail2ban-config:/config
+      - /var/log:/var/log:ro
+      - /var/log/auth.log:/var/log/auth.log:ro
+      - ./fail2ban/jail.local:/config/fail2ban/jail.local:ro
+
+
+volumes:
+  nodered-data: {}
+  fail2ban-config: {}
+
+networks:
+  opod-mini-network:

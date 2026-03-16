@@ -1,0 +1,39 @@
+[InstallSetup]
+language=En
+
+[Battery Parameter Settings]
+set_cap*Battery Capacity=20Ah
+set_tstime*Boost Charging Time=120min
+set_htime*Equalize Charging Time=120min
+setsys4*Battery Temperature Upper Limit=65.00°C
+setsys5*Battery Temperature Lower Limit=-40.00°C
+setsys6*Li-Batt Low Temperature Charging Limit=0.00℃
+setsys7*Li-Bat Low Temperature Discharging Limit=0.00℃
+
+[Battery Control Parameter]
+VTYPE*Battery Type=User
+VLEVEL*Rated Voltage=12V
+OVD*Overvoltage Disconnect Voltage=14.50V
+CLV*Charging Limit Voltage=14.30V
+OVR*Overvoltage Recovery Voltage=14.30V
+ECV*Equalize Charging Voltage=14.20V
+BCV*Bulk Charging Voltage=14.20V
+FCV*Float Charging Voltage=13.30V
+BVR*Bulk Voltage Recovery Voltage=13.00V
+LVR*Low Voltage Recovery Voltage=12.80V
+UVR*Undervoltage Alarm Recovery Voltage=12.20V
+UVW*Undervoltage Alarm Voltage=12.00V
+LVD*Low Voltage Disconnect Voltage=11.30V
+DLV*Discharging Voltage Limit Voltage=11.00V
+sysdeviceparareservel*Li-ion Battery Protect=Enable
+tempcmpcoe*Temperature Compensation=0mV/℃/2V
+
+[Load Configuration]
+set_load1*Load control mode=Manual Control
+set_load2*Manually Default Switch=Manually on by default
+
+[Device Parameter Settings]
+setsys2*Device Temperature Upper Limit=85.00℃
+setsys3*Device Over Temperature Recovery=75.00℃
+RealTimeMS*Device Time=Feb-13-2026 10:42:50
+DeviceBaudRate*Device Baud Rate=9600Bd

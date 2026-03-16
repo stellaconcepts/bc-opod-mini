@@ -1,0 +1,680 @@
+[
+    {
+        "id": "f6f2187d.f17ca8",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "c32323e35711dc4e",
+        "type": "mqtt out",
+        "z": "f6f2187d.f17ca8",
+        "name": "Thingsboard Endpoint",
+        "topic": "v1/devices/me/telemetry",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "8bf36f61c807a124",
+        "x": 1600,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "b3ce9fcb9b6b60da",
+        "type": "modbus-read",
+        "z": "f6f2187d.f17ca8",
+        "name": "Read sonde 1 Sensors",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "2",
+        "dataType": "HoldingRegister",
+        "adr": "60",
+        "quantity": "6",
+        "rate": "1",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "0f024a87cbd4ea8f",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 360,
+        "y": 540,
+        "wires": [
+            [
+                "53c12d90380ddaf8"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "4fb31878b3e4d786",
+        "type": "buffer-parser",
+        "z": "f6f2187d.f17ca8",
+        "name": "sonde2",
+        "data": "responseBuffer.buffer",
+        "dataType": "msg",
+        "specification": "spec",
+        "specificationType": "ui",
+        "items": [
+            {
+                "type": "uint16be",
+                "name": "latitudeDegrees",
+                "offset": 0,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "1",
+                "mask": ""
+            },
+            {
+                "type": "uint16be",
+                "name": "latitudeSeconds",
+                "offset": 2,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "1",
+                "mask": ""
+            },
+            {
+                "type": "uint16be",
+                "name": "longitudeDegrees",
+                "offset": 4,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "1",
+                "mask": ""
+            },
+            {
+                "type": "uint16be",
+                "name": "longitudeSeconds",
+                "offset": 6,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "1",
+                "mask": ""
+            },
+            {
+                "type": "uint32be",
+                "name": "pH",
+                "offset": 8,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "/100",
+                "mask": ""
+            },
+            {
+                "type": "uint32be",
+                "name": "conductivity",
+                "offset": 12,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "/10",
+                "mask": ""
+            },
+            {
+                "type": "uint32be",
+                "name": "dissolvedOxygen",
+                "offset": 16,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "/100",
+                "mask": ""
+            },
+            {
+                "type": "uint32be",
+                "name": "turbidity",
+                "offset": 20,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "/10",
+                "mask": ""
+            },
+            {
+                "type": "uint32be",
+                "name": "blueGreenAlgae",
+                "offset": 24,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "1",
+                "mask": ""
+            },
+            {
+                "type": "uint32be",
+                "name": "chlorophyll",
+                "offset": 28,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "/100",
+                "mask": ""
+            },
+            {
+                "type": "uint32be",
+                "name": "temperature",
+                "offset": 32,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "/1000",
+                "mask": ""
+            }
+        ],
+        "swap1": "",
+        "swap2": "",
+        "swap3": "",
+        "swap1Type": "swap",
+        "swap2Type": "swap",
+        "swap3Type": "swap",
+        "msgProperty": "payload",
+        "msgPropertyType": "str",
+        "resultType": "keyvalue",
+        "resultTypeType": "return",
+        "multipleResult": false,
+        "fanOutMultipleResult": false,
+        "setTopic": true,
+        "outputs": 1,
+        "x": 760,
+        "y": 600,
+        "wires": [
+            [
+                "ac62031f6facc3ae"
+            ]
+        ]
+    },
+    {
+        "id": "0c61abb3bb61c88e",
+        "type": "split",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 950,
+        "y": 340,
+        "wires": [
+            [
+                "eae47f2a69d292cd"
+            ]
+        ]
+    },
+    {
+        "id": "6041121c1bc22d55",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "Build JSON payload",
+        "func": "var key = msg.topic;\nvar timestamp = new Date().getTime();  // Current Unix timestamp in ms\n\n// Mapping for names, units, and symbols (using standard key spellings; adjust if your payload still has typos)\nvar mapping = {\n    \"pH\": {name: \"ph\", unit: \"pH\", symbol: \"\"},\n    \"Conductivity\": {name: \"conductivity\", unit: \"microsiemens per centimeter\", symbol: \"µS/cm\"},\n    \"Dissolved Oxygen\": {name: \"dissolved_oxygen\", unit: \"milligrams per liter\", symbol: \"mg/L\"},\n    \"Turbidity\": {name: \"turbidity\", unit: \"Nephelometric Turbidity Units\", symbol: \"NTU\"},\n    \"Blue-Green Algae\": {name: \"blue_green_algae\", unit: \"cells per milliliter\", symbol: \"cells/mL\"},\n    \"Chlorophyll\": {name: \"chlorophyll\", unit: \"micrograms per liter\", symbol: \"µg/L\"},\n    \"Temperature\": {name: \"temperature\", unit: \"Celsius\", symbol: \"°C\"}\n};\n\nvar map = mapping[key];\nif (!map) {\n    node.warn(\"No mapping found for key: \" + key);\n    return null;  // Drop if no mapping\n}\n\nmsg.payload = {\n    ts: timestamp,\n    values: {\n        name: map.name,\n        value: msg.payload,\n        unit: map.unit,\n        symbol: map.symbol\n    }\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1480,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b7f7f89a368eb0a8",
+        "type": "rbe",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "func": "rbe",
+        "gap": "",
+        "start": "",
+        "inout": "out",
+        "septopics": true,
+        "property": "payload",
+        "topi": "topic",
+        "x": 1310,
+        "y": 340,
+        "wires": [
+            [
+                "afa692439b103a3e"
+            ]
+        ]
+    },
+    {
+        "id": "eae47f2a69d292cd",
+        "type": "change",
+        "z": "f6f2187d.f17ca8",
+        "name": "Set Topics",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "parts.key",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1130,
+        "y": 340,
+        "wires": [
+            [
+                "b7f7f89a368eb0a8"
+            ]
+        ]
+    },
+    {
+        "id": "4b4c933e32025de7",
+        "type": "join",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "0.1",
+        "count": "",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1670,
+        "y": 340,
+        "wires": [
+            [
+                "28aa3accdbfa4491"
+            ]
+        ]
+    },
+    {
+        "id": "c0747facdd17f68b",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "function 1",
+        "func": "if (!Array.isArray(msg.payload) || msg.payload.length === 0) {\n    return null;  // No changes; drop\n}\n\nvar values = {};\nfor (var i = 0; i < msg.payload.length; i++) {\n    values[\"metric\" + (i + 1)] = msg.payload[i];\n}\n\nmsg.payload = {\n    ts: new Date().getTime(),\n    values: values\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1720,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "afa692439b103a3e",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "Build values object",
+        "func": "var key = msg.topic;\n\n// Mapping original keys to standardized names (adjust if you've corrected typos upstream)\nvar mapping = {\n    \"pH\": \"ph\",\n    \"Conductivity\": \"conductivity\",\n    \"Dissolved Oxygen\": \"dissolved_oxygen\",\n    \"Turbidity\": \"turbidity\",\n    \"Blue-Green Algae\": \"blue_green_algae\",\n    \"Chlorophyll\": \"chlorophyll\",\n    \"Temperature\": \"temperature\"\n};\n\nvar newName = mapping[key];\nif (!newName) {\n    node.warn(\"No mapping found for key: \" + key);\n    return null;\n}\n\nmsg.topic = newName;\n// msg.payload remains the value (e.g., 0)\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1490,
+        "y": 340,
+        "wires": [
+            [
+                "4b4c933e32025de7"
+            ]
+        ]
+    },
+    {
+        "id": "28aa3accdbfa4491",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "Create single payload",
+        "func": "if (!msg.payload || Object.keys(msg.payload).length === 0) {\n    return null;  // No changes; drop\n}\n\nmsg.payload = {\n    ts: new Date().getTime(),\n    values: msg.payload\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1860,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c0523c063ee37679",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "Add timestamp",
+        "func": "if (!msg.payload || Object.keys(msg.payload).length === 0) {\n    return null;  // No changes; drop\n}\n\nmsg.payload = {\n    ts: new Date().getTime(),\n    values: msg.payload\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1380,
+        "y": 580,
+        "wires": [
+            [
+                "c32323e35711dc4e",
+                "eeb1992f94684c99"
+            ]
+        ]
+    },
+    {
+        "id": "b9f1eb8c6277d201",
+        "type": "rbe",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "func": "rbe",
+        "gap": "",
+        "start": "",
+        "inout": "out",
+        "septopics": true,
+        "property": "payload",
+        "topi": "topic",
+        "x": 1210,
+        "y": 580,
+        "wires": [
+            [
+                "c0523c063ee37679"
+            ]
+        ]
+    },
+    {
+        "id": "83bb70aa9c021206",
+        "type": "buffer-parser",
+        "z": "f6f2187d.f17ca8",
+        "name": "sonde1",
+        "data": "responseBuffer.buffer",
+        "dataType": "msg",
+        "specification": "spec",
+        "specificationType": "ui",
+        "items": [
+            {
+                "type": "uint32be",
+                "name": "dissolvedOxygenSurface",
+                "offset": 0,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "/100",
+                "mask": ""
+            },
+            {
+                "type": "uint32be",
+                "name": "conductivitySurface",
+                "offset": 4,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "/10",
+                "mask": ""
+            },
+            {
+                "type": "uint32be",
+                "name": "temperatureSurface",
+                "offset": 8,
+                "length": 1,
+                "offsetbit": 0,
+                "scale": "/1000",
+                "mask": ""
+            }
+        ],
+        "swap1": "",
+        "swap2": "",
+        "swap3": "",
+        "swap1Type": "swap",
+        "swap2Type": "swap",
+        "swap3Type": "swap",
+        "msgProperty": "payload",
+        "msgPropertyType": "str",
+        "resultType": "keyvalue",
+        "resultTypeType": "return",
+        "multipleResult": false,
+        "fanOutMultipleResult": false,
+        "setTopic": true,
+        "outputs": 1,
+        "x": 760,
+        "y": 540,
+        "wires": [
+            [
+                "ac62031f6facc3ae"
+            ]
+        ]
+    },
+    {
+        "id": "08c9c7b6fdfc0175",
+        "type": "modbus-read",
+        "z": "f6f2187d.f17ca8",
+        "name": "Read sonde 2 Sensors",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "2",
+        "dataType": "HoldingRegister",
+        "adr": "42",
+        "quantity": "18",
+        "rate": "1",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "0f024a87cbd4ea8f",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 360,
+        "y": 600,
+        "wires": [
+            [
+                "115f6fb33a8e79b6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "ac62031f6facc3ae",
+        "type": "join",
+        "z": "f6f2187d.f17ca8",
+        "name": "Join Payloads",
+        "mode": "custom",
+        "build": "merged",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "",
+        "count": "14",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1030,
+        "y": 580,
+        "wires": [
+            [
+                "b9f1eb8c6277d201"
+            ]
+        ]
+    },
+    {
+        "id": "115f6fb33a8e79b6",
+        "type": "change",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "sonde2",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 570,
+        "y": 600,
+        "wires": [
+            [
+                "4fb31878b3e4d786"
+            ]
+        ]
+    },
+    {
+        "id": "53c12d90380ddaf8",
+        "type": "change",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "sonde1",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 570,
+        "y": 540,
+        "wires": [
+            [
+                "83bb70aa9c021206"
+            ]
+        ]
+    },
+    {
+        "id": "eeb1992f94684c99",
+        "type": "debug",
+        "z": "f6f2187d.f17ca8",
+        "name": "debug 1",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1560,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "8bf36f61c807a124",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "mqtt.eu.thingsboard.cloud",
+        "port": "8883",
+        "tls": "21f4b4dd3b59bda7",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "0f024a87cbd4ea8f",
+        "type": "modbus-client",
+        "name": "China",
+        "clienttype": "serial",
+        "bufferCommands": true,
+        "stateLogEnabled": false,
+        "queueLogEnabled": false,
+        "failureLogEnabled": true,
+        "tcpHost": "127.0.0.1",
+        "tcpPort": 502,
+        "tcpType": "DEFAULT",
+        "serialPort": "/dev/ttyACM0",
+        "serialType": "RTU",
+        "serialBaudrate": 9600,
+        "serialDatabits": 8,
+        "serialStopbits": 1,
+        "serialParity": "none",
+        "serialConnectionDelay": "500",
+        "serialAsciiResponseStartDelimiter": "0x3A",
+        "unit_id": 2,
+        "commandDelay": 1,
+        "clientTimeout": 1000,
+        "reconnectOnTimeout": true,
+        "reconnectTimeout": 2000,
+        "parallelUnitIdsAllowed": true,
+        "showErrors": false,
+        "showWarnings": true,
+        "showLogs": true
+    },
+    {
+        "id": "21f4b4dd3b59bda7",
+        "type": "tls-config",
+        "name": "",
+        "cert": "",
+        "key": "",
+        "ca": "",
+        "certname": "cert.pem",
+        "keyname": "key.pem",
+        "caname": "ca-root.pem",
+        "servername": "",
+        "verifyservercert": true,
+        "alpnprotocol": ""
+    },
+    {
+        "id": "d5167fe5cd0b0f05",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-modbus": "5.45.2",
+            "node-red-contrib-buffer-parser": "3.2.2"
+        }
+    }
+]
